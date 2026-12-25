@@ -5,7 +5,8 @@
 A zip is unpacked to Data/<zip name>/. pdr_gps.ipynb itself is not modified: a copy is
 executed and saved, with its plots, to <recording>/results/. --check only validates.
 --force runs a recording that failed the GPS quality check, with looser GPS filters (LOOSE);
-its numbers are not a valid test result and go to <recording>/results-forced/.
+its numbers only mean something if GPS speed was checked another way (e.g. against GPS
+positions). They go to <recording>/results-forced/.
 """
 import argparse, sys, zipfile
 from pathlib import Path
@@ -114,7 +115,7 @@ def run(d, force=False):
                 sys.exit(f'pdr_gps.ipynb changed: expected one cell with "{old}"')
             hits[0].source = hits[0].source.replace(old, new)
         nb.cells.insert(0, nbformat.v4.new_markdown_cell(
-            f'# FORCED RUN: not a valid test result\nThe recording failed the GPS quality check. Loosened filters: `{LOOSE}`'))
+            f'# FORCED RUN: outside the GPS filter in the test doc\nToo few fixes passed the quality check. Read the notes in `docs/` before using these numbers. Loosened filters: `{LOOSE}`'))
 
     out = d / ('results-forced' if force else 'results')
     out.mkdir(exist_ok=True)
@@ -146,6 +147,6 @@ if __name__ == '__main__':
     quality_only = all('good GPS fixes' in e for e in err)
     if err and not (a.force and quality_only):
         sys.exit('\n'.join('ERROR ' + e for e in err))
-    print('FORCED, not a valid result: ' + '; '.join(err) if err else 'recording OK')
+    print('FORCED, outside the GPS filter: ' + '; '.join(err) if err else 'recording OK')
     if not a.check:
         run(d, force=bool(err))
